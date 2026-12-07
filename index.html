@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MePass</title>
+<meta name="theme-color" content="#212121">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MePass">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  /* one dark look for the whole app, same as the lock screen */
+  --bg:#212121;--surface:#212121;--ink:#F2F4F7;--muted:#AEB8C6;--line:#333333;
+  --field:transparent;--fieldline:#3A3A3A;--chip:#2A2A2A;
+  --accent:#2E8EFF;--accent-ink:#5AA9FF;--danger:#FF8A80;--dangerline:#5B2F2D;
+  --s1:#FF8A80;--s2:#F0A64A;--s3:#7FA8F0;--s4:#4FD1B5;
+  --navy:#0F1B2D;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+[hidden]{display:none!important}
+svg{display:block;flex:none}
+:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+
+/* ---------- lock ---------- */
+.lock{position:fixed;inset:0;background:#212121;color:#FFFFFF;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow:auto;z-index:20}
+/* From Uiverse.io by Yaseen549 - https://uiverse.io/Yaseen549/chilly-dragon-64
+   MIT License, Copyright (c) Yaseen549 (Yaseen)
+   Adapted: the original ".card" is scoped here as ".lock .lbox" (the app already has its own ".card"),
+   and the fixed 190x254 size is replaced by a width that fits the lock form. */
+.lock .lbox{width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center;gap:0;margin:auto;padding:36px 24px 28px;border-radius:30px;background:#212121;box-shadow:15px 15px 30px rgb(25,25,25),-15px -15px 30px rgb(60,60,60)}
+.biglogo{width:92px;height:92px;border-radius:26px;background:#0F1B2D;border:1px solid #333333;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+.lbox h1{margin:0;font-size:28px;font-weight:700}
+.lbox form{width:100%;display:flex;flex-direction:column;gap:12px}
+/* From Uiverse.io by AmIt-DasIT - https://uiverse.io/AmIt-DasIT/weak-donkey-85
+   MIT License, Copyright (c) AmIt-DasIT (AmitDas)
+   Adapted: classes renamed to .lk-field / .lk-input / .lk-label to avoid collisions, the fixed 200px width
+   became 100%, and the label's left padding became padding-inline-start so it works right-to-left. */
+.lk-field{display:flex;flex-direction:column;gap:7px;position:relative;color:white;margin-top:32px;width:100%}
+.lk-field .lk-label{font-size:15px;padding-inline-start:10px;position:absolute;top:13px;transition:0.3s;pointer-events:none}
+.lk-input{width:100%;height:45px;border:none;outline:none;padding:0px 7px;padding-inline-end:46px;border-radius:6px;color:#fff;font-size:15px;background-color:transparent;box-shadow:3px 3px 10px rgba(0,0,0,1),-1px -1px 6px rgba(255,255,255,0.4)}
+.lk-input:focus{border:2px solid transparent;color:#fff;box-shadow:3px 3px 10px rgba(0,0,0,1),-1px -1px 6px rgba(255,255,255,0.4),inset 3px 3px 10px rgba(0,0,0,1),inset -1px -1px 6px rgba(255,255,255,0.4)}
+.lk-field .lk-input:valid ~ .lk-label,.lk-field .lk-input:focus ~ .lk-label{transition:0.3s;padding-inline-start:2px;transform:translateY(-35px)}
+.lk-field .lk-input:valid,.lk-field .lk-input:focus{box-shadow:3px 3px 10px rgba(0,0,0,1),-1px -1px 6px rgba(255,255,255,0.4),inset 3px 3px 10px rgba(0,0,0,1),inset -1px -1px 6px rgba(255,255,255,0.4)}
+.lk-field .lk-label{color:#8D949E}
+.lk-field .lk-input:valid ~ .lk-label,.lk-field .lk-input:focus ~ .lk-label{color:#FFFFFF}
+.preview{justify-content:center}
+.lbio{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:14px;padding:12px;border:0;border-radius:15px;background:#212121;box-shadow:4px 4px 9px rgb(25,25,25),-4px -4px 9px rgb(60,60,60);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.lbio svg{width:26px;height:26px;color:#5AA9FF}
+.lbio[hidden]{display:none}
+.lk-eye{position:absolute;inset-inline-end:6px;top:6px;width:33px;height:33px;border:0;border-radius:6px;background:transparent;color:#B7C2D0;display:flex;align-items:center;justify-content:center;padding:0}
+.lk-eye:hover{color:#FFFFFF}
+.lbox .err{min-height:20px;font-size:14px;color:#FF9C94}
+.lbox .link{margin-top:18px;background:none;border:0;color:#B7C2D0;font-size:14px;text-decoration:underline;padding:8px}
+.lbox .note{margin-top:14px;font-size:13px;color:#B7C2D0;text-align:center;line-height:1.7}
+/* From Uiverse.io by reglobby - https://uiverse.io/reglobby/slimy-parrot-21
+   MIT License, Copyright (c) reglobby (murphyy)
+   Adapted: the original div[role=button] became a real <button> (.ub / .ub-in), the fixed 131px width became 100%
+   of the form, and the 2px gradient border is kept as padding. */
+.ub{width:100%;height:51px;padding:2px;border:0;border-radius:15px;cursor:pointer;transition:0.3s ease;background:linear-gradient(to bottom right,#2e8eff 0%,rgba(46,142,255,0) 30%);background-color:rgba(46,142,255,0.2);display:flex;align-items:center;justify-content:center;color:#fff;font:inherit}
+.ub:hover,.ub:focus{background-color:rgba(46,142,255,0.7);box-shadow:0 0 10px rgba(46,142,255,0.5);outline:none}
+.ub:disabled{opacity:.6;cursor:default}
+.ub-in{width:100%;height:100%;border-radius:13px;background-color:#1a1a1a;display:flex;align-items:center;justify-content:center;gap:15px;color:#fff;font-weight:600;font-size:16px}
+.ub-in svg{width:27px;height:27px;fill:#fff}
+
+/* ---------- buttons / fields ---------- */
+.btn{height:50px;padding:0 22px;border-radius:14px;border:1px solid transparent;font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.primary{background:var(--accent);color:#FFFFFF}
+.btn.ghost{background:var(--surface);border-color:var(--fieldline);color:var(--ink);font-weight:600}
+.btn.danger{background:var(--surface);border-color:var(--dangerline);color:var(--danger);font-weight:600}
+.btn.danger.solid{background:var(--danger);color:#FFFFFF;border-color:var(--danger)}
+.btn.full{width:100%}
+.btn:disabled{opacity:.6;cursor:default}
+.icon-btn{width:44px;height:44px;border-radius:13px;background:var(--surface);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
+.pill{height:44px;padding:0 18px;border-radius:13px;background:var(--surface);border:1px solid var(--line);display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink)}
+.sq{width:44px;height:44px;border-radius:12px;border:0;background:var(--chip);color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>label,.lab{font-size:13px;font-weight:600}
+.in{width:100%;height:48px;padding:0 14px;border:1px solid var(--fieldline);border-radius:12px;background:var(--field);font-size:15px}
+.in.ltr{direction:ltr;text-align:right}
+.in.mono{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
+textarea.in{height:auto;min-height:84px;padding:12px 14px;resize:vertical;line-height:1.6}
+select.in{appearance:auto}
+
+/* ---------- layout ---------- */
+.app{height:100%;display:flex;max-width:1180px;margin:0 auto;background:var(--bg);position:relative}
+.pane{display:flex;flex-direction:column;min-width:0;height:100%;position:relative}
+.list{flex:1}
+.detail{flex:1}
+.top{padding:max(20px,env(safe-area-inset-top)) 20px 0;display:flex;align-items:center;gap:12px}
+.logo{flex:none;width:44px;height:44px;border-radius:13px;background:var(--navy);display:flex;align-items:center;justify-content:center;border:1px solid #2A3B52}
+.ttl{flex:1;min-width:0}
+.ttl h1{margin:0;font-size:24px;font-weight:700;line-height:1.2}
+.ttl div{font-size:13px;color:var(--muted)}
+.search{padding:16px 20px 0}
+.search label{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;color:var(--muted)}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:15px;color:var(--ink)}
+.chips{display:flex;gap:12px;overflow-x:auto;padding:16px 24px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 16px;border-radius:18px;border:1px solid var(--fieldline);background:var(--surface);font-size:14px;font-weight:500}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#FFFFFF;font-weight:600}
+.rows{flex:1;min-height:0;overflow-y:auto;padding:20px 24px 150px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;align-items:center;gap:14px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;text-align:start;width:100%}
+.row.on{border-color:var(--accent-ink);box-shadow:0 0 0 1px var(--accent-ink)}
+.rt{flex:1;min-width:0;display:flex;flex-direction:column}
+.rt b{font-size:16px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt small{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row>svg{color:var(--muted)}
+.fab{position:absolute;inset-inline-start:20px;bottom:calc(80px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:18px;border:0;background:var(--accent);color:#FFFFFF;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(15,27,45,.28)}
+.empty{padding:44px 12px;text-align:center;color:var(--muted);font-size:15px;line-height:1.8;display:flex;flex-direction:column;align-items:center;gap:14px}
+.empty .big{width:64px;height:64px;border-radius:18px;background:var(--chip);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+
+.tile{position:relative;flex:none;width:44px;height:44px;border-radius:12px;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;overflow:hidden}
+.tile.lg{width:68px;height:68px;border-radius:18px;font-size:32px}
+.tile.md{width:60px;height:60px;border-radius:16px;font-size:28px}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#FFFFFF;padding:22%}
+.tile.lg img,.tile.md img{padding:20%}
+
+.bar{padding:max(20px,env(safe-area-inset-top)) 20px 0;display:flex;align-items:center;gap:12px}
+.bar h2{margin:0;font-size:22px;font-weight:700;flex:1}
+.sp{flex:1}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:24px 24px 28px}
+.inner{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.hero{display:flex;align-items:center;gap:16px}
+.hero h2{margin:0;font-size:24px;font-weight:700;line-height:1.25}
+.hero .dom{font-size:14px;color:var(--muted);text-decoration:none;direction:ltr;display:inline-block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column}
+.frow{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.frow:last-child{border-bottom:0}
+.fcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.fl{font-size:12px;color:var(--muted);font-weight:500}
+.fv{font-size:16px;font-weight:500;overflow-wrap:anywhere}
+.fv.pw{direction:ltr;text-align:right;font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:17px;letter-spacing:.5px}
+.fv.note{font-size:15px;line-height:1.7;white-space:pre-wrap;font-weight:400}
+.two{display:flex;gap:16px}
+.meter{display:flex;flex-direction:column;gap:8px}
+.meter .mh{display:flex;justify-content:space-between;align-items:baseline}
+.meter .sl{font-size:13px;font-weight:600}
+.meter .bars{display:flex;gap:6px;flex:1}
+.meter i{flex:1;height:6px;border-radius:3px;background:var(--fieldline)}
+.l1 i.on{background:var(--s1)}.l2 i.on{background:var(--s2)}.l3 i.on{background:var(--s3)}.l4 i.on{background:var(--s4)}
+.l1 .sl{color:var(--s1)}.l2 .sl{color:var(--s2)}.l3 .sl{color:var(--s3)}.l4 .sl{color:var(--s4)}
+.preview{display:flex;align-items:center;gap:14px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.preview p{margin:0;flex:1;min-width:0;font-size:13px;line-height:1.6;color:var(--muted)}
+.pwrow{display:flex;gap:8px;align-items:center}
+.pwrow .in{flex:1;min-width:0}
+.sqb{flex:none;width:48px;height:48px;border-radius:12px;border:1px solid var(--fieldline);background:var(--field);color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.sqb.acc{background:var(--accent);border-color:var(--accent);color:#FFFFFF}
+.mrow{display:flex;gap:8px;align-items:center;padding-top:6px}
+.catrow{display:flex;gap:8px;flex-wrap:wrap}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:38px;height:38px;border-radius:12px;border:0}
+.sw button.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.foot{padding:12px 20px max(24px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
+.foot .inner{flex-direction:row;gap:10px}
+.foot .inner .btn{flex:1}
+.sec{display:flex;flex-direction:column;gap:10px}
+.sec h3{margin:0;font-size:13px;font-weight:700;color:var(--muted)}
+.sec .card{padding:6px 16px}
+.set{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:start}
+.set:last-child{border-bottom:0}
+.set .st{flex:1;min-width:0;display:flex;flex-direction:column}
+.set b{font-size:15px;font-weight:600}
+.set small{font-size:13px;color:var(--muted);line-height:1.6}
+.set select{height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--fieldline);background:var(--field)}
+.hint{font-size:13px;color:var(--muted);line-height:1.7;padding:0 4px}
+.ph{margin:auto;text-align:center;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;line-height:1.8}
+.ph .big{width:72px;height:72px;border-radius:20px;background:var(--chip);display:flex;align-items:center;justify-content:center}
+
+/* ---------- tabs / demo bar ---------- */
+.tabs{position:absolute;bottom:0;inset-inline:0;padding-bottom:env(safe-area-inset-bottom);background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:stretch;z-index:5}
+.tab{flex:1;min-height:64px;border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:500}
+.tab.on{color:var(--accent-ink);font-weight:700}
+.demo{margin:12px 20px 0;padding:8px 12px;border-radius:10px;background:var(--chip);color:var(--muted);font-size:13px;text-align:center}
+
+/* ---------- dialog / toast ---------- */
+dialog{border:0;border-radius:20px;padding:0;background:var(--surface);color:var(--ink);width:min(420px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(8,14,22,.6)}
+.dlg{padding:22px;display:flex;flex-direction:column;gap:14px}
+.dlg h3{margin:0;font-size:19px;font-weight:700}
+.dlg p{margin:0;font-size:14px;line-height:1.8;color:var(--muted)}
+.dlg label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.dlg .err{min-height:18px;font-size:13px;color:var(--danger)}
+.dlg .btns{display:flex;gap:10px}
+.dlg .btns .btn{flex:1}
+#toast{position:fixed;inset-inline:16px;bottom:max(96px,env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;z-index:40}
+#toast span{background:#0F1B2D;color:#FFFFFF;border:1px solid #2A3B52;padding:11px 18px;border-radius:14px;font-size:14px;font-weight:500;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;max-width:420px;text-align:center}
+#toast.show span{opacity:1;transform:none}
+
+@media (min-width:900px){
+  .list{flex:none;width:400px;border-inline-end:1px solid var(--line)}
+  .back{display:none!important}
+  .fab{inset-inline-start:auto;inset-inline-end:20px}
+  .tabs{inset-inline-end:auto;width:400px}
+}
+@media (max-width:899px){
+  .app[data-view="list"] .detail{display:none}
+  .app:not([data-view="list"]) .list{display:none}
+  .app[data-view="detail"] .tabs,.app[data-view="form"] .tabs{display:none}
+  .app[data-view="settings"] .scroll,.app[data-view="gen"] .scroll{padding-bottom:100px}
+}
+@media (prefers-reduced-motion:reduce){#toast span{transition:none}}
+
+/* From Uiverse.io by csemszepp - https://uiverse.io/csemszepp/unlucky-mole-23
+   MIT License, Copyright (c) https://codepen.io/jkantner/pen/GRqrvJa
+   (classes renamed mp-*, font-size scoped to .mp-bw instead of :root, used for every checkbox) */
+.mp-bw{display:block;flex:none;font-size:13px;padding:6px;-webkit-tap-highlight-color:transparent;animation:mp-float 4s ease-in-out infinite;--bubbleTiming:cubic-bezier(0.5,0.15,0.25,1.75)}
+.mp-bubble,.mp-bubble:before,.mp-bubble:after{transition-duration:.2s}
+.mp-bubble,.mp-bubble:after{border-radius:50%}
+.mp-bubble{display:block;margin:0;background-image:radial-gradient(8% 8% at 22% 28%,hsl(0,0%,100%) 45%,hsla(0,0%,100%,0) 50%),radial-gradient(8% 8% at 23% 27%,hsl(0,0%,100%) 45%,hsla(0,0%,100%,0) 50%),radial-gradient(8% 8% at 24% 26%,hsl(0,0%,100%) 45%,hsla(0,0%,100%,0) 50%),radial-gradient(8% 8% at 25% 25%,hsl(0,0%,100%) 45%,hsla(0,0%,100%,0) 50%),radial-gradient(8% 8% at 26% 24%,hsl(0,0%,100%) 45%,hsla(0,0%,100%,0) 50%),radial-gradient(8% 8% at 27% 23%,hsl(0,0%,100%) 45%,hsla(0,0%,100%,0) 50%),radial-gradient(8% 8% at 28% 22%,hsl(0,0%,100%) 45%,hsla(0,0%,100%,0) 50%);
+  box-shadow:0 -0.06em 0.1em hsl(0,90%,100%) inset,0 -0.15em 0.4em hsl(0,90%,45%) inset,0 0.05em 0.05em hsl(0,90%,45%) inset,0.05em 0 0.1em hsl(0,90%,100%) inset,-0.05em 0 0.1em hsl(0,90%,100%) inset,0 0.1em 0.4em hsl(0,90%,60%) inset;
+  cursor:pointer;position:relative;width:3em;height:3em;transform-style:preserve-3d;transition-property:box-shadow,transform,width,height;transition-timing-function:ease-in-out,ease-in-out,var(--bubbleTiming),var(--bubbleTiming);will-change:transform;-webkit-appearance:none;appearance:none;z-index:0}
+.mp-bubble:before,.mp-bubble:after{content:"";display:block;position:absolute;transition-timing-function:var(--bubbleTiming)}
+.mp-bubble:before{border-radius:.75em;box-shadow:0 0 0 .5em hsl(0,0%,100%) inset;filter:drop-shadow(.6em .6em 4px hsla(0,0%,0%,.2));top:50%;left:50%;width:1.5em;height:1.5em;transform:translate3d(-50%,-50%,-1px);z-index:-1}
+.mp-bubble:after{background:radial-gradient(100% 100% at center,hsla(0,0%,0%,0) 35%,hsla(0,0%,0%,.2) 48%,hsla(0,0%,0%,0) 50%);filter:blur(4px);top:.6em;left:.6em;width:100%;height:100%;transform:translate3d(0,0,-1px);z-index:-2}
+.mp-bubble:focus,.mp-bubble:hover{transform:scale(1.1);outline:none}
+.mp-bubble:focus:active,.mp-bubble:hover:active{width:3.6em;height:2.4em}
+.mp-bubble:focus:before,.mp-bubble:hover:before{filter:drop-shadow(.75em .75em 4px hsla(0,0%,0%,.2))}
+.mp-bubble:focus:after,.mp-bubble:hover:after{transform:translate3d(.15em,.15em,-1px)}
+.mp-bubble:checked{box-shadow:0 -0.06em 0.1em hsl(120,90%,100%) inset,0 -0.15em 0.4em hsl(120,90%,45%) inset,0 0.05em 0.05em hsl(120,90%,45%) inset,0.05em 0 0.1em hsl(120,90%,100%) inset,-0.05em 0 0.1em hsl(120,90%,100%) inset,0 0.1em 0.4em hsl(120,90%,60%) inset}
+.mp-bubble:checked:before{border-radius:.25em;width:.5em}
+.mp-bubble:focus-visible{outline:2px solid var(--accent-ink);outline-offset:4px}
+@keyframes mp-float{from,to{transform:translate(0,3%)}25%{transform:translate(-3%,0)}50%{transform:translate(0,-3%)}75%{transform:translate(3%,0)}}
+@media (prefers-reduced-motion:reduce){.mp-bw{animation:none}.mp-bubble,.mp-bubble:before,.mp-bubble:after{transition-duration:0s}.mp-bubble:focus,.mp-bubble:hover{transform:scale(1)}.mp-bubble:focus:active,.mp-bubble:hover:active{width:3em;height:3em}.mp-bubble:focus:before,.mp-bubble:hover:before{filter:drop-shadow(.6em .6em 4px hsla(0,0%,0%,.2))}.mp-bubble:focus:after,.mp-bubble:hover:after{transform:translate3d(0,0,-1px)}}
+
+/* ---------- MePass skin: the lock-screen look on every screen ----------
+   Derived from the Uiverse.io elements credited above:
+   card   - Yaseen549  https://uiverse.io/Yaseen549/chilly-dragon-64   (MIT, Yaseen549)
+   input  - AmIt-DasIT https://uiverse.io/AmIt-DasIT/weak-donkey-85    (MIT, AmitDas)
+   button - reglobby   https://uiverse.io/reglobby/slimy-parrot-21     (MIT, murphyy) */
+:root{
+  --out:6px 6px 14px rgb(25,25,25),-6px -6px 14px rgb(60,60,60);
+  --out-sm:4px 4px 9px rgb(25,25,25),-4px -4px 9px rgb(60,60,60);
+  --fld:3px 3px 10px rgba(0,0,0,1),-1px -1px 6px rgba(255,255,255,0.4);
+  --fld-in:3px 3px 10px rgba(0,0,0,1),-1px -1px 6px rgba(255,255,255,0.4),inset 3px 3px 10px rgba(0,0,0,1),inset -1px -1px 6px rgba(255,255,255,0.4);
+}
+.row,.card,.preview,.demo,.empty .big,.ph .big{background:#212121;border:0}
+.row{box-shadow:var(--out)}
+.row.on{box-shadow:var(--fld-in);outline:1px solid rgba(46,142,255,.55)}
+.card{box-shadow:var(--out);border-radius:20px}
+.preview{box-shadow:var(--out)}
+.demo{box-shadow:var(--fld);color:var(--muted);border-radius:6px}
+.icon-btn,.pill,.sq,.sqb{background:#212121;border:0;box-shadow:var(--out-sm);color:var(--ink)}
+.sqb{width:45px;height:45px;border-radius:10px}
+.chip{background:#212121;border:0;box-shadow:var(--out-sm);color:var(--ink)}
+.chip.on{background:#212121;box-shadow:var(--fld-in);color:var(--accent-ink);font-weight:700}
+.search label{border:0;background:transparent;box-shadow:var(--fld);border-radius:6px}
+.search label:focus-within{box-shadow:var(--fld-in)}
+.in{border:none;background:transparent;box-shadow:var(--fld);border-radius:6px;color:#FFFFFF}
+.in:focus{outline:none;box-shadow:var(--fld-in)}
+select.in option,.set select option{background:#212121;color:#FFFFFF}
+.set select{background:transparent;border:0;box-shadow:var(--fld);border-radius:6px;color:#FFFFFF}
+.meter i{background:#2C2C2C;box-shadow:inset 1px 1px 3px #000000}
+.btn{border-radius:15px}
+.btn.ghost,.btn.danger{background:#212121;border:0;box-shadow:var(--out-sm)}
+.btn.ghost{color:var(--ink)}
+.btn.danger{color:var(--danger)}
+.btn.danger.solid{background:#B3261E;color:#FFFFFF;box-shadow:none}
+.btn.primary,.sqb.acc,.fab{border:2px solid transparent;color:#FFFFFF;transition:0.3s ease;background:linear-gradient(#1a1a1a,#1a1a1a) padding-box,linear-gradient(to bottom right,#2e8eff 0%,rgba(46,142,255,0) 30%) border-box,rgba(46,142,255,0.2);box-shadow:none}
+.btn.primary:hover,.btn.primary:focus-visible,.sqb.acc:hover,.sqb.acc:focus-visible,.fab:hover,.fab:focus-visible{background:linear-gradient(#1a1a1a,#1a1a1a) padding-box,linear-gradient(to bottom right,#2e8eff 0%,rgba(46,142,255,0) 30%) border-box,rgba(46,142,255,0.7);box-shadow:0 0 10px rgba(46,142,255,0.5);outline:none}
+.fab{box-shadow:0 8px 20px rgba(0,0,0,.55)}
+.tabs{background:#212121;border-top:0;box-shadow:0 -6px 14px rgb(25,25,25)}
+.foot{background:#212121;border-top:0;box-shadow:0 -6px 14px rgb(25,25,25)}
+.sw button.on{box-shadow:0 0 0 2px #212121,0 0 0 4px #FFFFFF}
+dialog{background:#212121;border-radius:30px;box-shadow:15px 15px 30px rgb(25,25,25),-15px -15px 30px rgb(60,60,60)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.inner .lk-field{margin-top:14px}
+.inner .lk-input{padding-inline-end:7px}
+.lk-input.ltr{direction:ltr;text-align:right}
+.lk-input.mono{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
+textarea.lk-input{height:auto;min-height:96px;padding-top:14px;resize:vertical;line-height:1.6;font-family:inherit}
+.pwrow{align-items:flex-end}
+</style>
+</head>
+<body>
+
+<div id="lock" class="lock" hidden>
+  <div class="lbox">
+    <div class="biglogo" id="lockLogo"></div>
+    <h1>MePass</h1>
+    <form id="lform" novalidate>
+      <div class="lk-field">
+        <input required type="password" id="lpw" class="lk-input" autocomplete="off">
+        <label class="lk-label" for="lpw" id="lpwLabel">كلمة سر الخزنة</label>
+        <button type="button" class="lk-eye" id="lEye" aria-label="إظهار كلمة السر"></button>
+      </div>
+      <div class="lk-field" id="lpw2w" hidden>
+        <input required type="password" id="lpw2" class="lk-input" autocomplete="off">
+        <label class="lk-label" for="lpw2">أعد كتابة كلمة السر</label>
+      </div>
+      <div class="err" id="lerr" role="alert"></div>
+      <button class="ub" id="lbtn" type="submit"><span class="ub-in"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g data-name="Layer 2"><path d="m15.626 11.769a6 6 0 1 0 -7.252 0 9.008 9.008 0 0 0 -5.374 8.231 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 9.008 9.008 0 0 0 -5.374-8.231zm-7.626-4.769a4 4 0 1 1 4 4 4 4 0 0 1 -4-4zm10 14h-12a1 1 0 0 1 -1-1 7 7 0 0 1 14 0 1 1 0 0 1 -1 1z"></path></g></svg><span id="lbtnTxt">دخول</span></span></button>
+    </form>
+    <button class="lbio" id="lBio" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11v3a6 6 0 0 1-1 3.4M8 14a4 4 0 0 1 8 0v1a9 9 0 0 1-1.6 5M5 11a7 7 0 0 1 14 0v2.5M3 9.5A9.5 9.5 0 0 1 12 3a9.5 9.5 0 0 1 9 6.5M5 15c0 1.2-.2 2.4-.7 3.5"/></svg><span>الدخول ببصمة الإصبع</span></button>
+    <button class="link" id="lforgot" type="button">نسيت كلمة السر؟</button>
+    <button class="link" id="lDemo" type="button" style="margin-top:4px">معاينة التطبيق بدون حفظ</button>
+    <div class="note" id="lnote"></div>
+  </div>
+</div>
+
+<div id="app" class="app" data-view="list" hidden>
+  <aside class="pane list" id="listPane">
+    <header class="top">
+      <div class="logo" id="topLogo"></div>
+      <div class="ttl"><h1>MePass</h1><div id="count"></div></div>
+      <button class="icon-btn" data-act="lock" aria-label="قفل الخزنة" id="btnLock"></button>
+    </header>
+    <div class="demo" id="demoBar" hidden>وضع المعاينة: البيانات تجريبية ولا يُحفظ شيء.</div>
+    <div class="search"><label><span id="icSearch"></span><input id="q" type="search" placeholder="ابحث باسم الموقع أو الحساب" aria-label="بحث" autocomplete="off"></label></div>
+    <div class="chips" id="chips"></div>
+    <div class="rows" id="rows"></div>
+    <button class="fab" data-act="add" aria-label="إضافة حساب" id="btnAdd"></button>
+  </aside>
+  <main class="pane detail" id="detail"></main>
+  <nav class="tabs" id="tabs" aria-label="التنقل"></nav>
+</div>
+
+<dialog id="dlg"></dialog>
+<div id="toast" aria-live="polite"><span></span></div>
+<input type="file" id="impFile" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+/* =====================================================================
+   MePass: مدير كلمات سر محلي. كل شيء يُحفظ مشفّرًا على هذا الجهاز فقط.
+   ===================================================================== */
+const LS = 'khaznati.vault.v1';
+const ITER = 600000;
+const CATS = [['social','تواصل'],['mail','بريد'],['fun','ترفيه'],['shop','تسوق'],['bank','بنوك'],['telecom','اتصالات'],['other','أخرى']];
+const PALETTE = ['#2457A6','#B3402F','#1F6B3A','#5B3FA8','#26394F','#B4440F','#9B2C6E'];
+const COLORNAMES = ['أزرق','أحمر','أخضر','بنفسجي','كحلي','برتقالي','وردي'];
+
+const $ = (s, r = document) => r.querySelector(s);
+const enc = new TextEncoder(), dec = new TextDecoder();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- icons ---------- */
+const IC = {
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  chev:'<polyline points="15 6 9 12 15 18"/>',
+  back:'<polyline points="9 6 15 12 9 18"/>',
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+  check:'<polyline points="5 12 10 17 19 7"/>',
+  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>',
+  edit:'<path d="M4 20h4l11-11-4-4L4 16v4z"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  gen:'<path d="M20 11a8 8 0 0 0-14-4M4 5v4h4M4 13a8 8 0 0 0 14 4M20 19v-4h-4"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+  down:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+  up:'<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',
+  share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  link:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  shield:'<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>'
+};
+const ic = (n, s = 20, sw = 1.8) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+/* أيقونة التطبيق (الاقتراح 2): مفتاح أبيض على خلفية داكنة مع نقطة بلون التطبيق */
+const keyIcon = s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/><circle cx="8" cy="15" r="1" fill="#2FB59A" stroke="#2FB59A"/></svg>`;
+
+/* ---------- crypto ---------- */
+const rand = n => crypto.getRandomValues(new Uint8Array(n));
+function b64(buf){const a=new Uint8Array(buf);let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s);}
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function derive(pw, salt, iter){
+  const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function encryptWith(key, obj){
+  const iv = rand(12);
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc.encode(JSON.stringify(obj)));
+  return {iv:b64(iv), data:b64(ct)};
+}
+async function decryptWith(key, rec){
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(rec.iv)}, key, unb64(rec.data));
+  return JSON.parse(dec.decode(pt));
+}
+
+/* ---------- state ---------- */
+const S = { vault:null, key:null, salt:null, iter:ITER, view:'list', sel:null, cat:'all', q:'', show:false, form:null, hiddenAt:0, last:Date.now(), demo:false, gen:{len:16, low:true, up:true, num:true, sym:true, pw:''} };
+
+async function save(){
+  if(!S.key || !S.vault) return;
+  const p = await encryptWith(S.key, S.vault);
+  try{ localStorage.setItem(LS, JSON.stringify({app:'khaznati', v:1, iter:S.iter, salt:S.salt, ...p})); }
+  catch(e){ toast('تعذّر الحفظ على هذا الجهاز. تحقق من المساحة أو من وضع التصفح الخاص.'); throw e; }
+}
+const stored = () => { try{ return JSON.parse(localStorage.getItem(LS)); }catch(e){ return null; } };
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : b64(rand(12)).replace(/[^A-Za-z0-9]/g,'x'));
+
+/* ---------- helpers ---------- */
+function toast(msg){
+  const t = $('#toast'); t.firstElementChild.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function normDomain(s){
+  s = (s || '').trim(); if(!s) return '';
+  try{ return new URL(s.includes('://') ? s : 'https://' + s).hostname.replace(/^www\./,''); }catch(e){ return s; }
+}
+function autoColor(name){ let h = 2166136261; for(const c of name || ''){ h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; } h = (h ^ (h >>> 15)) >>> 0; return PALETTE[h % PALETTE.length]; }
+const letterOf = it => ((it.domain || it.name || '?').trim().charAt(0) || '?').toUpperCase();
+function tile(it, size = ''){
+  const fav = S.vault && S.vault.settings.favicon && it.domain && it.domain.includes('.')
+    ? `<img class="fav" alt="" hidden src="https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(it.domain)}">` : '';
+  return `<span class="tile ${size}" style="background:${esc(it.color || autoColor(it.name))}"><span class="tl">${esc(letterOf(it))}</span>${fav}</span>`;
+}
+document.addEventListener('load', e => { const i = e.target; if(i.tagName === 'IMG' && i.classList.contains('fav')){ i.hidden = false; i.previousElementSibling.style.visibility = 'hidden'; } }, true);
+document.addEventListener('error', e => { const i = e.target; if(i.tagName === 'IMG' && i.classList.contains('fav')) i.remove(); }, true);
+
+function strength(p){
+  if(!p) return {lvl:0, label:''};
+  let s = 0;
+  if(p.length >= 8) s++; if(p.length >= 12) s++;
+  if(/[a-z]/.test(p) && /[A-Z]/.test(p)) s++;
+  if(/[0-9]/.test(p)) s++;
+  if(/[^A-Za-z0-9]/.test(p)) s++;
+  const lvl = Math.min(4, Math.max(1, s - 1));
+  return {lvl, label:['','ضعيفة','متوسطة','جيدة','قوية'][lvl]};
+}
+const meterHTML = p => { const {lvl,label} = strength(p); return `<div class="meter l${lvl}"><div class="mh"><span class="fl">قوة كلمة السر</span><span class="sl">${label}</span></div><div class="bars">${[1,2,3,4].map(i=>`<i class="${i<=lvl?'on':''}"></i>`).join('')}</div></div>`; };
+function genPassword(n = 16, o = {}){
+  const base = ['abcdefghijkmnopqrstuvwxyz','ABCDEFGHJKLMNPQRSTUVWXYZ','23456789','!@#$%&*?'];
+  const on = [o.low !== false, o.up !== false, o.num !== false, o.sym !== false];
+  let sets = base.filter((s, i) => on[i]); if(!sets.length) sets = [base[0]];
+  const all = sets.join('');
+  const pick = str => { const lim = 256 - (256 % str.length); let b; do{ b = rand(1)[0]; }while(b >= lim); return str[b % str.length]; };
+  const out = sets.map(pick); while(out.length < n) out.push(pick(all));
+  for(let i = out.length - 1; i > 0; i--){ const j = (()=>{ const lim = 256 - (256 % (i+1)); let b; do{ b = rand(1)[0]; }while(b >= lim); return b % (i+1); })(); [out[i], out[j]] = [out[j], out[i]]; }
+  return out.join('');
+}
+const dateTxt = t => { try{ return new Date(t).toLocaleDateString('ar-DZ-u-nu-latn', {year:'numeric', month:'long', day:'numeric'}); }catch(e){ return new Date(t).toLocaleDateString(); } };
+const tick = () => new Promise(r => setTimeout(r, 40));
+
+/* ---------- dialog ---------- */
+function ask({title, msg = '', fields = [], ok = 'موافق', cancel = 'إلغاء', danger = false, validate = null}){
+  return new Promise(res => {
+    const d = $('#dlg'); let done = false;
+    d.innerHTML = `<form class="dlg" novalidate><h3>${esc(title)}</h3>${msg ? `<p>${msg}</p>` : ''}${fields.map(f => `<label>${esc(f.label)}<input class="in" name="${f.name}" type="${f.type || 'password'}" autocomplete="off"></label>`).join('')}<div class="err" role="alert"></div><div class="btns"><button type="button" class="btn ghost" data-x>${esc(cancel)}</button><button type="submit" class="btn ${danger ? 'danger solid' : 'primary'}">${esc(ok)}</button></div></form>`;
+    const form = $('form', d), err = $('.err', d), okb = $('[type=submit]', d);
+    const finish = v => { if(done) return; done = true; if(d.open) d.close(); res(v); };
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const vals = Object.fromEntries(new FormData(form));
+      if(validate){ okb.disabled = true; err.textContent = ''; await tick(); const m = await validate(vals); okb.disabled = false; if(m){ err.textContent = m; return; } }
+      finish(vals);
+    };
+    $('[data-x]', d).onclick = () => finish(null);
+    d.onclose = () => finish(null);
+    d.showModal();
+    const first = $('input', d); if(first) first.focus();
+  });
+}
+
+/* ---------- biometric unlock (WebAuthn: fingerprint / face / Windows Hello) ----------
+   Master password is encrypted with a key that only the device's biometric can release:
+   mode "prf"  - key comes from the WebAuthn PRF extension (bound to the biometric, nothing stored)
+   mode "gate" - fallback when PRF is missing: non-extractable key in IndexedDB, released only after a biometric check */
+const BIO = 'khaznati.bio.v1';
+const bioRec = () => { try{ return JSON.parse(localStorage.getItem(BIO)); }catch(e){ return null; } };
+function idb(){ return new Promise((res, rej) => { const r = indexedDB.open('mepass', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbDo(mode, fn){ const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('k', mode); const q = fn(t.objectStore('k')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); }
+function bioOff(){ try{ localStorage.removeItem(BIO); }catch(e){} try{ idbDo('readwrite', o => o.delete('wrap')).catch(() => {}); }catch(e){} }
+async function bioAvailable(){ try{ return !!(window.isSecureContext && window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }catch(e){ return false; } }
+function bioAssert(id, salt){
+  const publicKey = {challenge:rand(32), allowCredentials:[{type:'public-key', id:unb64(id)}], userVerification:'required', timeout:60000};
+  if(salt) publicKey.extensions = {prf:{eval:{first:unb64(salt)}}};
+  return navigator.credentials.get({publicKey});
+}
+const prfKey = a => { const r = a.getClientExtensionResults().prf; if(!r || !r.results || !r.results.first) return null; return crypto.subtle.importKey('raw', r.results.first, 'AES-GCM', false, ['encrypt','decrypt']); };
+async function bioEnable(pw){
+  const salt = b64(rand(32));
+  const cred = await navigator.credentials.create({publicKey:{
+    challenge:rand(32), rp:{name:'MePass'}, user:{id:rand(16), name:'MePass', displayName:'MePass'},
+    pubKeyCredParams:[{type:'public-key', alg:-7}, {type:'public-key', alg:-257}],
+    authenticatorSelection:{authenticatorAttachment:'platform', userVerification:'required', residentKey:'preferred'},
+    extensions:{prf:{eval:{first:unb64(salt)}}}, timeout:60000}});
+  const id = b64(cred.rawId), ext = cred.getClientExtensionResults();
+  let wrap = null, mode = 'gate';
+  if(ext.prf && (ext.prf.enabled || ext.prf.results)){
+    wrap = await prfKey(cred) || await prfKey(await bioAssert(id, salt));
+    if(wrap) mode = 'prf';
+  }
+  if(!wrap){
+    wrap = await crypto.subtle.generateKey({name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+    await idbDo('readwrite', o => o.put(wrap, 'wrap'));
+  }
+  localStorage.setItem(BIO, JSON.stringify({id, mode, salt:mode === 'prf' ? salt : null, ...await encryptWith(wrap, {pw})}));
+  return mode;
+}
+async function bioPassword(){
+  const rec = bioRec(); if(!rec) throw new Error('none');
+  const a = await bioAssert(rec.id, rec.mode === 'prf' ? rec.salt : null);
+  const wrap = rec.mode === 'prf' ? await prfKey(a) : await idbDo('readonly', o => o.get('wrap'));
+  if(!wrap) throw new Error('nokey');
+  return (await decryptWith(wrap, rec)).pw;
+}
+async function bioLogin(){
+  const err = $('#lerr'); err.textContent = '';
+  try{
+    const pw = await bioPassword();
+    $('#lpw').value = pw; $('#lform').requestSubmit();
+  }catch(e){
+    if(e && e.name !== 'NotAllowedError' && e.name !== 'AbortError') err.textContent = 'تعذّر الدخول بالبصمة. استخدم كلمة السر.';
+  }
+}
+$('#lBio').addEventListener('click', bioLogin);
+let S_bioOK = false;
+bioAvailable().then(v => { S_bioOK = v; if(v && typeof S !== 'undefined' && S.vault && S.view === 'settings') render(); });
+
+/* ---------- lock screen ---------- */
+function btnTxt(t){ $('#lbtnTxt').textContent = t; }
+function setLockVisible(v){
+  S.lockVis = v;
+  $('#lpw').type = v ? 'text' : 'password';
+  $('#lpw2').type = v ? 'text' : 'password';
+  $('#lEye').innerHTML = ic(v ? 'eyeoff' : 'eye');
+  $('#lEye').setAttribute('aria-label', v ? 'إخفاء كلمة السر' : 'إظهار كلمة السر');
+}
+$('#lEye').addEventListener('click', () => { setLockVisible(!S.lockVis); $('#lpw').focus(); });
+function storageOK(){ try{ localStorage.setItem('khaznati.t', '1'); localStorage.removeItem('khaznati.t'); return true; }catch(e){ return false; } }
+
+/* وضع المعاينة: حسابات تجريبية في الذاكرة فقط، لا تخزين ولا تشفير */
+const DEMO = [
+  ['Gmail','gmail.com','user@example.com','mail','#B3402F'],
+  ['Facebook','facebook.com','ahmed.benali','social','#2457A6'],
+  ['Instagram','instagram.com','ahmed_b','social','#9B2C6E'],
+  ['Netflix','netflix.com','user@example.com','fun','#B4440F'],
+  ['Steam','steampowered.com','ahmed_gamer','fun','#26394F'],
+  ['بريد الجزائر','poste.dz','0012345678','bank','#1F6B3A'],
+  ['Djezzy','djezzy.dz','0770000000','telecom','#B4440F'],
+  ['Ooredoo','ooredoo.dz','0550000000','telecom','#5B3FA8']
+];
+const DEMO_PW = ['Xk7!mQ2vLp9z','Rb4#nT8wYc3d','Hf6$jS5gMa2q','Zp9@kD3xVe7u','Wc2%rN6bTy8h','Lt5&vG9mQs4j','Qe8*xB4nKd6f','Ua3?hP7zJr5w'];
+function startDemo(){
+  const now = Date.now();
+  S.demo = true; S.key = null; S.salt = null; $('#toast').classList.remove('show');
+  S.vault = {v:1, settings:{favicon:false, autolock:0}, items:DEMO.map((d, i) => ({id:'demo' + i, name:d[0], domain:d[1], user:d[2], pass:DEMO_PW[i], cat:d[3], color:d[4], notes:i === 0 ? 'بيانات تجريبية للمعاينة فقط.' : '', created:now, updated:now - i * 9 * 86400000}))};
+  enterApp();
+}
+$('#lDemo').addEventListener('click', startDemo);
+function showLock(mode){
+  S.lockMode = mode;
+  $('#app').hidden = true; $('#detail').innerHTML = ''; $('#rows').innerHTML = '';
+  const L = $('#lock'); L.hidden = false;
+  $('#lockLogo').innerHTML = keyIcon(54);
+  const pw = $('#lpw'), pw2 = $('#lpw2'), pw2w = $('#lpw2w'), btn = $('#lbtn');
+  pw.value = pw2.value = ''; $('#lerr').textContent = ''; $('#lnote').textContent = ''; setLockVisible(false);
+  if(mode === 'setup'){
+    $('#lpwLabel').textContent = 'كلمة سر الخزنة (8 أحرف على الأقل)'; pw2w.hidden = false; btnTxt('دخول');
+    $('#lforgot').hidden = true;
+    $('#lnote').textContent = 'لا يمكن استرجاع هذه الكلمة إن نسيتها. على جهاز جديد: أنشئ الخزنة ثم استورد ملف النسخة من الإعدادات.';
+  }else{
+    $('#lpwLabel').textContent = 'كلمة سر الخزنة'; pw2w.hidden = true; btnTxt('دخول'); $('#lforgot').hidden = false;
+  }
+  if(!storageOK() || !window.crypto || !crypto.subtle){
+    $('#lnote').textContent = 'هذه البيئة لا تسمح بالتخزين أو التشفير، لذلك لا يمكن إنشاء خزنة حقيقية هنا. افتح الملف في المتصفح مباشرة لاستخدامه فعليًا، أو جرّب «معاينة التطبيق بدون حفظ».';
+  }
+  $('#lBio').hidden = !(mode === 'unlock' && bioRec() && window.PublicKeyCredential);
+  btn.disabled = false; setTimeout(() => pw.focus(), 50);
+}
+$('#lform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = $('#lpw').value, err = $('#lerr'), btn = $('#lbtn');
+  err.textContent = '';
+  if(!window.crypto || !crypto.subtle){ err.textContent = 'هذا المتصفح لا يدعم التشفير. افتح التطبيق عبر رابط https أو من الملف مباشرة.'; return; }
+  if(S.lockMode === 'setup'){
+    if(pw.length < 8){ err.textContent = 'كلمة السر قصيرة. استخدم 8 أحرف على الأقل.'; return; }
+    if(pw !== $('#lpw2').value){ err.textContent = 'كلمتا السر غير متطابقتين.'; return; }
+    btn.disabled = true; btnTxt('جارٍ الدخول…'); await tick();
+    S.salt = b64(rand(16)); S.iter = ITER;
+    S.key = await derive(pw, unb64(S.salt), S.iter);
+    S.vault = {v:1, items:[], settings:{favicon:false, autolock:3}};
+    try{ await save(); }catch(x){ S.key = null; S.vault = null; btn.disabled = false; btnTxt('دخول'); err.textContent = 'تعذّر الحفظ في هذه البيئة. جرّب «معاينة التطبيق بدون حفظ».'; return; }
+    enterApp();
+  }else{
+    if(!pw){ return; }
+    btn.disabled = true; btnTxt('جارٍ الدخول…'); await tick();
+    const rec = stored();
+    try{
+      const key = await derive(pw, unb64(rec.salt), rec.iter);
+      const vault = await decryptWith(key, rec);
+      S.key = key; S.salt = rec.salt; S.iter = rec.iter; S.vault = vault;
+      vault.settings = Object.assign({favicon:false, autolock:3}, vault.settings);
+      enterApp();
+    }catch(x){
+      err.textContent = 'كلمة السر غير صحيحة.'; btn.disabled = false; btnTxt('دخول'); $('#lpw').select();
+    }
+  }
+});
+$('#lforgot').addEventListener('click', async () => {
+  const v = await ask({title:'نسيت كلمة السر؟', msg:'البيانات مشفّرة بكلمة السر، ولا توجد طريقة لاسترجاعها. إن كان لديك ملف نسخة احتياطية، احذف الخزنة من هذا الجهاز وأنشئ واحدة جديدة، ثم استورد الملف من الإعدادات.', ok:'حذف الخزنة والبدء من جديد', danger:true});
+  if(v){ bioOff(); localStorage.removeItem(LS); showLock('setup'); toast('تم حذف الخزنة من هذا الجهاز'); }
+});
+
+/* ---------- app shell ---------- */
+function enterApp(){
+  $('#lock').hidden = true; $('#app').hidden = false; $('#demoBar').hidden = !S.demo;
+  S.view = 'list'; S.sel = null; S.cat = 'all'; S.q = ''; $('#q').value = ''; S.show = false; S.form = null; S.last = Date.now();
+  render();
+}
+function lockNow(){
+  S.key = null; S.vault = null; S.form = null; S.show = false; S.demo = false;
+  const d = $('#dlg'); if(d.open) d.close();
+  $('#toast').classList.remove('show');
+  showLock('unlock');
+}
+function render(){
+  if(!S.vault) return;
+  $('#app').dataset.view = S.view;
+  renderList(); renderDetail(); renderTabs();
+}
+function renderTabs(){
+  const cur = S.view === 'gen' ? 'gen' : S.view === 'settings' ? 'settings' : 'vault';
+  $('#tabs').innerHTML = [['vault','الخزنة','shield'], ['gen','المولّد','key'], ['settings','الإعدادات','gear']]
+    .map(([id, l, i]) => `<button class="tab${cur === id ? ' on' : ''}" data-act="tab" data-t="${id}"${cur === id ? ' aria-current="page"' : ''}>${ic(i, 24)}<span>${l}</span></button>`).join('');
+}
+function renderList(){
+  const items = S.vault.items;
+  $('#count').textContent = items.length === 0 ? 'لا توجد حسابات بعد' : items.length + (items.length === 1 ? ' حساب محفوظ' : ' حسابات محفوظة');
+  $('#chips').innerHTML = [['all','الكل'], ...CATS].map(([id, l]) => `<button class="chip${S.cat === id ? ' on' : ''}" data-act="cat" data-id="${id}">${l}</button>`).join('');
+  const q = S.q.trim().toLowerCase();
+  const rows = items.filter(it => (S.cat === 'all' || it.cat === S.cat) && (!q || (it.name + ' ' + it.user + ' ' + it.domain).toLowerCase().includes(q)))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, {sensitivity:'base'}));
+  const box = $('#rows');
+  if(items.length === 0){
+    box.innerHTML = `<div class="empty"><div class="big">${ic('lock', 30)}</div><div>الخزنة فارغة.<br>أضف أول حساب، أو استورد ملف نسخة احتياطية من جهاز آخر.</div><button class="btn primary" data-act="add">${ic('plus')}إضافة حساب</button><button class="btn ghost" data-act="settings">${ic('up')}استيراد من ملف</button></div>`;
+  }else if(rows.length === 0){
+    box.innerHTML = `<div class="empty">لا توجد نتائج مطابقة</div>`;
+  }else{
+    box.innerHTML = rows.map(it => `<button class="row${S.view !== 'list' && S.sel === it.id ? ' on' : ''}" data-act="open" data-id="${esc(it.id)}">${tile(it)}<span class="rt"><b>${esc(it.name)}</b><small>${esc(it.user || it.domain || '')}</small></span>${ic('chev', 18)}</button>`).join('');
+  }
+}
+function renderDetail(){
+  const box = $('#detail');
+  if(S.view === 'detail'){ const it = S.vault.items.find(x => x.id === S.sel); if(it) return box.innerHTML = detailHTML(it); S.view = 'list'; $('#app').dataset.view = 'list'; }
+  if(S.view === 'form') return box.innerHTML = formHTML();
+  if(S.view === 'settings') return box.innerHTML = settingsHTML();
+  if(S.view === 'gen') return box.innerHTML = genHTML();
+  box.innerHTML = `<div class="ph"><div class="big">${ic('lock', 34)}</div><div>اختر حسابًا من القائمة<br>أو أضف حسابًا جديدًا.</div></div>`;
+}
+
+/* ---------- detail ---------- */
+function detailHTML(it){
+  const catName = (CATS.find(c => c[0] === it.cat) || [0, 'أخرى'])[1];
+  const copyB = f => `<button class="sq" data-act="copy" data-f="${f}" aria-label="${f === 'user' ? 'نسخ اسم المستخدم' : 'نسخ كلمة السر'}">${ic('copy')}</button>`;
+  return `
+  <div class="bar"><button class="icon-btn back" data-act="back" aria-label="رجوع">${ic('back')}</button><span class="sp"></span><button class="pill" data-act="edit">${ic('edit', 18)}تعديل</button></div>
+  <div class="scroll"><div class="inner">
+    <div class="hero">${tile(it, 'lg')}<div style="min-width:0"><h2>${esc(it.name)}</h2>${it.domain ? `<a class="dom" href="https://${esc(it.domain)}" target="_blank" rel="noopener noreferrer">${esc(it.domain)}</a>` : ''}</div></div>
+    <div class="card">
+      <div class="frow"><div class="fcol"><span class="fl">اسم المستخدم</span><span class="fv">${esc(it.user || '—')}</span></div>${it.user ? copyB('user') : ''}</div>
+      <div class="frow"><div class="fcol"><span class="fl">كلمة السر</span><span class="fv pw">${S.show ? esc(it.pass) : '••••••••••••'}</span></div><button class="sq" data-act="toggle" aria-label="إظهار أو إخفاء كلمة السر">${ic(S.show ? 'eyeoff' : 'eye')}</button>${copyB('pass')}</div>
+      <div class="frow" style="display:block">${meterHTML(it.pass)}</div>
+      <div class="frow"><div class="two" style="flex:1"><div class="fcol"><span class="fl">التصنيف</span><span class="fv">${esc(catName)}</span></div><div class="fcol"><span class="fl">آخر تعديل</span><span class="fv">${esc(dateTxt(it.updated))}</span></div></div></div>
+      ${it.notes ? `<div class="frow" style="display:block"><span class="fl">ملاحظات</span><div class="fv note">${esc(it.notes)}</div></div>` : ''}
+    </div>
+    <button class="btn danger full" data-act="delete">${ic('trash', 18)}حذف هذا الحساب</button>
+  </div></div>`;
+}
+
+/* ---------- form ---------- */
+function openForm(it){
+  S.form = it ? {...it} : {id:null, name:'', domain:'', user:'', pass:'', cat:'other', color:'', notes:''};
+  S.formShow = false; S.view = 'form'; render();
+  const f = $('#detail [data-f="name"]'); if(f && !it) f.focus();
+}
+function formHTML(){
+  const f = S.form, isNew = !f.id;
+  const col = f.color || autoColor(f.name || f.domain);
+  return `
+  <div class="bar"><button class="icon-btn" data-act="fclose" aria-label="إغلاق">${ic('close')}</button><h2>${isNew ? 'حساب جديد' : 'تعديل الحساب'}</h2></div>
+  <div class="scroll" id="fscroll"><div class="inner">
+    <div class="preview"><div id="fpTile">${tile({...f, color:col}, 'md')}</div></div>
+    <div class="lk-field"><input required class="lk-input" id="f-name" data-f="name" value="${esc(f.name)}" autocomplete="off"><label class="lk-label" for="f-name">اسم الموقع (مثال: Gmail)</label></div>
+    <div class="lk-field"><input required class="lk-input ltr" id="f-domain" data-f="domain" value="${esc(f.domain)}" autocomplete="off" inputmode="url"><label class="lk-label" for="f-domain">رابط الموقع (مثال: gmail.com)</label></div>
+    <div class="lk-field"><input required class="lk-input ltr" id="f-user" data-f="user" value="${esc(f.user)}" autocomplete="off"><label class="lk-label" for="f-user">اسم المستخدم أو البريد</label></div>
+    <div class="field">
+      <div class="pwrow"><div class="lk-field" style="flex:1;min-width:0"><input required class="lk-input ltr mono" id="f-pass" data-f="pass" type="${S.formShow ? 'text' : 'password'}" value="${esc(f.pass)}" autocomplete="off"><label class="lk-label" for="f-pass">كلمة السر</label></div>
+        <button class="sqb" data-act="fshow" aria-label="إظهار أو إخفاء كلمة السر">${ic(S.formShow ? 'eyeoff' : 'eye')}</button>
+        <button class="sqb acc" data-act="fgen" aria-label="توليد كلمة سر قوية">${ic('gen')}</button></div>
+      <div id="fpMeter" style="padding-top:6px">${meterHTML(f.pass)}</div></div>
+    <div class="field"><span class="lab">التصنيف</span><div class="catrow">${CATS.map(([id, l]) => `<button class="chip${f.cat === id ? ' on' : ''}" data-act="fcat" data-id="${id}">${l}</button>`).join('')}</div></div>
+    <div class="field"><span class="lab">لون الأيقونة</span><div class="sw">${PALETTE.map((c, i) => `<button class="${col === c ? 'on' : ''}" style="background:${c}" data-act="fcolor" data-c="${c}" aria-label="${COLORNAMES[i]}"></button>`).join('')}</div></div>
+    <div class="lk-field"><textarea required class="lk-input" id="f-notes" data-f="notes">${esc(f.notes)}</textarea><label class="lk-label" for="f-notes">ملاحظات (اختياري)</label></div>
+  </div></div>
+  <div class="foot"><div class="inner"><button class="btn ghost" data-act="fclose">إلغاء</button><button class="btn primary" data-act="fsave">حفظ الحساب</button></div></div>`;
+}
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.f;
+  if(S.view !== 'form' || !k || !S.form) return;
+  S.form[k] = e.target.value;
+  const col = S.form.color || autoColor(S.form.name || S.form.domain);
+  const t = $('#fpTile'); if(t) t.innerHTML = tile({...S.form, domain:normDomain(S.form.domain), color:col}, 'md');
+  if(k === 'pass'){ const m = $('#fpMeter'); if(m) m.innerHTML = meterHTML(S.form.pass); }
+});
+function rerenderForm(){ const sc = $('#fscroll'), y = sc ? sc.scrollTop : 0; render(); const n = $('#fscroll'); if(n) n.scrollTop = y; }
+async function saveForm(){
+  const f = S.form;
+  f.name = (f.name || '').trim(); f.domain = normDomain(f.domain);
+  if(!f.name && !f.domain){ toast('اكتب اسم الموقع أو رابطه'); return; }
+  if(!f.name) f.name = f.domain;
+  if(!f.pass){ toast('اكتب كلمة السر أو ولّد واحدة'); return; }
+  const now = Date.now();
+  const rec = {id:f.id || uid(), name:f.name, domain:f.domain, user:(f.user || '').trim(), pass:f.pass, cat:f.cat || 'other', color:f.color || autoColor(f.name || f.domain), notes:(f.notes || '').trim(), created:f.created || now, updated:now};
+  const arr = S.vault.items, i = arr.findIndex(x => x.id === rec.id);
+  if(i >= 0) arr[i] = rec; else arr.push(rec);
+  try{ await save(); }catch(e){ return; }
+  S.sel = rec.id; S.view = 'detail'; S.show = false; S.form = null; render(); toast('تم الحفظ');
+}
+
+/* ---------- settings ---------- */
+function settingsHTML(){
+  const st = S.vault.settings;
+  const canShare = !!(navigator.canShare && navigator.share);
+  return `
+  <div class="bar"><h2>الإعدادات</h2></div>
+  <div class="scroll"><div class="inner">
+    <div class="sec"><h3>نقل البيانات بين الأجهزة</h3><div class="card">
+      <button class="set" data-act="export"><span class="st"><b>تصدير كلمات السر</b><small>ينشئ ملفًا مشفّرًا بكلمة سر تختارها. انقله إلى الجهاز الآخر بأي وسيلة.</small></span>${ic('down')}</button>
+      ${canShare ? `<button class="set" data-act="share"><span class="st"><b>مشاركة ملف النسخة</b><small>أرسل الملف المشفّر عبر تطبيقات الهاتف مباشرة.</small></span>${ic('share')}</button>` : ''}
+      <button class="set" data-act="import"><span class="st"><b>استيراد من ملف</b><small>يدمج حسابات الملف مع حساباتك دون حذف شيء.</small></span>${ic('up')}</button>
+    </div><div class="hint">الملف المصدَّر مشفّر، لكن احتفظ به في مكان آمن ولا ترسله مع كلمة سره في الرسالة نفسها.</div></div>
+
+    <div class="sec"><h3>الأمان</h3><div class="card">
+      <button class="set" data-act="chpw"><span class="st"><b>تغيير كلمة سر الخزنة</b><small>تُعاد تشفير البيانات بالكلمة الجديدة.</small></span>${ic('chev', 18)}</button>
+      ${S_bioOK && !S.demo ? `<label class="set" style="cursor:pointer"><span class="st"><b>الفتح ببصمة الإصبع</b><small>${bioRec() ? 'مفعّل على هذا الجهاز. كلمة السر تبقى متاحة دائمًا.' : 'ادخل بالبصمة أو الوجه أو Windows Hello بدل كتابة كلمة السر.'}</small></span><span class="mp-bw"><input type="checkbox" class="mp-bubble" data-bio${bioRec() ? ' checked' : ''}></span></label>` : ''}
+      <div class="set"><span class="st"><b>القفل التلقائي</b><small>يُقفل التطبيق عند عدم الاستخدام.</small></span>
+        <select data-set="autolock" aria-label="القفل التلقائي">${[[1,'دقيقة'],[3,'3 دقائق'],[5,'5 دقائق'],[15,'15 دقيقة'],[0,'بدون']].map(([v, l]) => `<option value="${v}"${+st.autolock === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+    </div></div>
+
+    <div class="sec"><h3>الخصوصية</h3><div class="card">
+      <label class="set" style="cursor:pointer"><span class="st"><b>جلب أيقونات المواقع الحقيقية</b><small>عند التفعيل يُرسل اسم نطاق كل موقع إلى خدمة أيقونات Google لعرض شعاره. مغلق افتراضيًا، وتبقى الأيقونة حرفًا ملوّنًا إن تعذّر الجلب.</small></span><span class="mp-bw"><input type="checkbox" class="mp-bubble" data-set="favicon"${st.favicon ? ' checked' : ''}></span></label>
+    </div></div>
+
+    <div class="sec"><h3>منطقة الخطر</h3><div class="card">
+      <button class="set" data-act="wipe"><span class="st"><b style="color:var(--danger)">حذف كل البيانات من هذا الجهاز</b><small>لا يمكن التراجع. صدّر نسخة احتياطية أولًا.</small></span>${ic('trash')}</button>
+    </div></div>
+    <div class="hint">MePass يحفظ كل شيء على جهازك فقط، مشفّرًا بـ AES-256 ومفتاح مشتق من كلمة سرك. لا يوجد خادم ولا حساب.</div>
+  </div></div>`;
+}
+document.addEventListener('change', async e => {
+  if(e.target.matches && e.target.matches('[data-bio]')){
+    if(!e.target.checked){ bioOff(); toast('تم إيقاف الفتح بالبصمة'); render(); return; }
+    e.target.checked = false;
+    const v = await ask({title:'تفعيل الفتح بالبصمة', msg:'اكتب كلمة سر الخزنة مرة واحدة لتأكيدها، ثم سيطلب جهازك بصمتك.', fields:[{name:'pw', label:'كلمة سر الخزنة'}], ok:'متابعة',
+      validate: async x => { try{ await decryptWith(await derive(x.pw, unb64(S.salt), S.iter), stored()); }catch(err){ return 'كلمة السر غير صحيحة.'; } return ''; }});
+    if(v){
+      try{ const m = await bioEnable(v.pw); toast(m === 'prf' ? 'تم تفعيل الفتح بالبصمة' : 'تم التفعيل (وضع أبسط: جهازك لا يدعم الحماية الكاملة)'); }
+      catch(err){ bioOff(); toast(err && err.name === 'NotAllowedError' ? 'أُلغي التفعيل' : 'تعذّر التفعيل على هذا الجهاز أو المتصفح'); }
+    }
+    render(); return;
+  }
+  const k = e.target.dataset && e.target.dataset.set; if(!k || !S.vault) return;
+  if(k === 'autolock') S.vault.settings.autolock = +e.target.value;
+  if(k === 'favicon') S.vault.settings.favicon = e.target.checked;
+  try{ await save(); toast('تم الحفظ'); }catch(x){}
+  renderList();
+});
+
+async function buildBackup(pw){
+  const salt = rand(16), key = await derive(pw, salt, ITER);
+  const p = await encryptWith(key, {items:S.vault.items, exportedAt:Date.now()});
+  return JSON.stringify({app:'khaznati', v:1, kdf:'PBKDF2-SHA256', iter:ITER, salt:b64(salt), ...p});
+}
+async function doExport(mode){
+  if(!window.crypto || !crypto.subtle){ toast('التشفير غير متاح في هذه البيئة'); return; }
+  if(S.vault.items.length === 0){ toast('لا توجد حسابات لتصديرها'); return; }
+  const v = await ask({title:'تصدير كلمات السر', msg:'اختر كلمة سر لحماية الملف. ستحتاجها عند الاستيراد، ويمكنك استخدام كلمة سر الخزنة نفسها.', fields:[{name:'pw', label:'كلمة سر الملف'}, {name:'pw2', label:'أعد كتابتها'}], ok:'تصدير',
+    validate: async x => x.pw.length < 6 ? 'استخدم 6 أحرف على الأقل.' : x.pw !== x.pw2 ? 'كلمتا السر غير متطابقتين.' : ''});
+  if(!v) return;
+  const text = await buildBackup(v.pw);
+  const d = new Date(), name = `mepass-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+  if(mode === 'share'){
+    const file = new File([text], name, {type:'application/json'});
+    try{
+      if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'نسخة MePass'}); toast('تمت المشاركة'); return; }
+    }catch(e){ if(e && e.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(new Blob([text], {type:'application/json'}));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+  toast('تم تنزيل الملف: ' + name);
+}
+$('#impFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if(!file) return;
+  if(!window.crypto || !crypto.subtle){ toast('التشفير غير متاح في هذه البيئة'); return; }
+  let rec;
+  try{ rec = JSON.parse(await file.text()); }catch(x){ toast('الملف غير صالح'); return; }
+  if(!rec || rec.app !== 'khaznati' || !rec.salt || !rec.iv || !rec.data){ toast('هذا ليس ملف نسخة من MePass'); return; }
+  let data = null;
+  const v = await ask({title:'استيراد كلمات السر', msg:'اكتب كلمة سر الملف التي اخترتها عند التصدير.', fields:[{name:'pw', label:'كلمة سر الملف'}], ok:'استيراد',
+    validate: async x => { try{ data = await decryptWith(await derive(x.pw, unb64(rec.salt), rec.iter || ITER), rec); return ''; }catch(err){ return 'كلمة سر الملف غير صحيحة.'; } }});
+  if(!v || !data || !Array.isArray(data.items)) return;
+  let added = 0, updated = 0, same = 0;
+  for(const raw of data.items){
+    if(!raw || typeof raw.pass !== 'string') continue;
+    const it = {id:String(raw.id || uid()), name:String(raw.name || raw.domain || '—'), domain:String(raw.domain || ''), user:String(raw.user || ''), pass:raw.pass, cat:String(raw.cat || 'other'), color:String(raw.color || autoColor(raw.name)), notes:String(raw.notes || ''), created:+raw.created || Date.now(), updated:+raw.updated || Date.now()};
+    const i = S.vault.items.findIndex(x => x.id === it.id);
+    if(i < 0){ S.vault.items.push(it); added++; }
+    else if(it.updated > S.vault.items[i].updated){ S.vault.items[i] = it; updated++; }
+    else same++;
+  }
+  try{ await save(); }catch(x){ return; }
+  S.view = 'list'; render();
+  toast(`تم الاستيراد: ${added} جديد، ${updated} محدَّث، ${same} دون تغيير`);
+});
+
+/* ---------- generator tab ---------- */
+function genHTML(){
+  const g = S.gen;
+  if(!g.pw) g.pw = genPassword(g.len, g);
+  const chk = (k, label) => `<label class="set" style="cursor:pointer"><span class="st"><b>${label}</b></span><span class="mp-bw"><input type="checkbox" class="mp-bubble" data-g="${k}"${g[k] ? ' checked' : ''}></span></label>`;
+  return `
+  <div class="bar"><h2>مولّد كلمات السر</h2></div>
+  <div class="scroll"><div class="inner">
+    <div class="card">
+      <div class="frow"><div class="fcol"><span class="fl">كلمة السر المقترحة</span><span class="fv pw" id="genPw">${esc(g.pw)}</span></div>
+        <button class="sq" data-act="genNew" aria-label="توليد كلمة جديدة">${ic('gen')}</button>
+        <button class="sq" data-act="copyGen" aria-label="نسخ كلمة السر">${ic('copy')}</button></div>
+      <div class="frow" style="display:block" id="genMeter">${meterHTML(g.pw)}</div>
+    </div>
+    <div class="card" style="padding:14px 16px"><div class="field"><label for="g-len">الطول: <b id="genLen">${g.len}</b> حرفًا</label><input id="g-len" type="range" min="8" max="32" value="${g.len}" data-g="len" style="width:100%;accent-color:var(--accent)"></div></div>
+    <div class="card" style="padding:6px 16px">${chk('low','أحرف صغيرة (a-z)')}${chk('up','أحرف كبيرة (A-Z)')}${chk('num','أرقام (0-9)')}${chk('sym','رموز (!@#$)')}</div>
+    <button class="btn primary full" data-act="genUse">${ic('plus', 18)}استخدامها في حساب جديد</button>
+  </div></div>`;
+}
+function regenGen(partial){
+  S.gen.pw = genPassword(S.gen.len, S.gen);
+  if(!partial) return renderDetail();
+  const a = $('#genPw'), b = $('#genLen'), m = $('#genMeter');
+  if(a) a.textContent = S.gen.pw; if(b) b.textContent = S.gen.len; if(m) m.innerHTML = meterHTML(S.gen.pw);
+}
+document.addEventListener('input', e => {
+  if(S.view === 'gen' && e.target.dataset && e.target.dataset.g === 'len'){ S.gen.len = +e.target.value; regenGen(true); }
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset && e.target.dataset.g;
+  if(S.view !== 'gen' || !k || k === 'len') return;
+  S.gen[k] = e.target.checked;
+  if(!S.gen.low && !S.gen.up && !S.gen.num && !S.gen.sym){ S.gen[k] = true; toast('اختر نوعًا واحدًا على الأقل'); }
+  regenGen(false);
+});
+
+/* ---------- clipboard ---------- */
+async function copyText(text, what){
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){ const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); }catch(x){} t.remove(); }
+  toast(what === 'pass' ? 'تم نسخ كلمة السر. ستُمسح من الحافظة بعد 30 ثانية' : 'تم نسخ اسم المستخدم');
+  if(what === 'pass'){ clearTimeout(copyText.t); copyText.t = setTimeout(() => { try{ navigator.clipboard.writeText(' '); }catch(e){} }, 30000); }
+}
+
+/* ---------- actions ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if(!b || !S.vault) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  const cur = () => S.vault.items.find(x => x.id === S.sel);
+  switch(act){
+    case 'open': S.sel = id; S.view = 'detail'; S.show = false; render(); break;
+    case 'back': S.view = 'list'; S.form = null; render(); break;
+    case 'cat': S.cat = id; renderList(); break;
+    case 'add': openForm(null); break;
+    case 'edit': openForm(cur()); break;
+    case 'settings': S.view = 'settings'; render(); break;
+    case 'lock': lockNow(); break;
+    case 'toggle': S.show = !S.show; renderDetail(); break;
+    case 'copy': { const it = cur(); if(it) copyText(it[b.dataset.f], b.dataset.f); break; }
+    case 'delete': {
+      const it = cur(); if(!it) break;
+      const v = await ask({title:'حذف الحساب', msg:`سيُحذف حساب «${esc(it.name)}» من هذا الجهاز نهائيًا.`, ok:'حذف', danger:true});
+      if(v){ S.vault.items = S.vault.items.filter(x => x.id !== it.id); try{ await save(); }catch(x){ break; } S.sel = null; S.view = 'list'; render(); toast('تم الحذف'); }
+      break;
+    }
+    case 'fclose': { const editing = !!(S.form && S.form.id && S.vault.items.some(x => x.id === S.form.id)); S.form = null; S.view = editing ? 'detail' : 'list'; render(); break; }
+    case 'fshow': S.formShow = !S.formShow; rerenderForm(); break;
+    case 'fgen': S.form.pass = genPassword(16); S.formShow = true; rerenderForm(); break;
+    case 'fcat': S.form.cat = id; rerenderForm(); break;
+    case 'fcolor': S.form.color = b.dataset.c; rerenderForm(); break;
+    case 'fsave': saveForm(); break;
+    case 'tab': { const t = b.dataset.t; S.form = null; S.view = t === 'vault' ? 'list' : t; if(t === 'gen' && !S.gen.pw) S.gen.pw = genPassword(S.gen.len, S.gen); render(); break; }
+    case 'genNew': regenGen(true); break;
+    case 'copyGen': copyText(S.gen.pw, 'pass'); break;
+    case 'genUse': openForm(null); S.form.pass = S.gen.pw; S.formShow = true; rerenderForm(); break;
+    case 'export': doExport('download'); break;
+    case 'share': doExport('share'); break;
+    case 'import': $('#impFile').click(); break;
+    case 'chpw': {
+      if(S.demo){ toast('غير متاح في وضع المعاينة'); break; }
+      const v = await ask({title:'تغيير كلمة سر الخزنة', fields:[{name:'cur', label:'كلمة السر الحالية'}, {name:'n1', label:'كلمة السر الجديدة (8 أحرف على الأقل)'}, {name:'n2', label:'أعد كتابة الجديدة'}], ok:'تغيير',
+        validate: async x => {
+          if(x.n1.length < 8) return 'الكلمة الجديدة قصيرة. استخدم 8 أحرف على الأقل.';
+          if(x.n1 !== x.n2) return 'كلمتا السر الجديدتان غير متطابقتين.';
+          try{ await decryptWith(await derive(x.cur, unb64(S.salt), S.iter), stored()); }catch(err){ return 'كلمة السر الحالية غير صحيحة.'; }
+          return '';
+        }});
+      if(v){
+        const salt = b64(rand(16)), key = await derive(v.n1, unb64(salt), ITER);
+        if(S.vault){ S.salt = salt; S.iter = ITER; S.key = key; try{ await save(); bioOff(); toast('تم تغيير كلمة السر' + ' (أعد تفعيل البصمة من الإعدادات)'); render(); }catch(x){} }
+      }
+      break;
+    }
+    case 'wipe': {
+      if(S.demo){ S.vault.items = []; S.view = 'list'; render(); toast('تم مسح بيانات المعاينة'); break; }
+      const v = await ask({title:'حذف كل البيانات', msg:'ستُحذف الخزنة وكل الحسابات من هذا الجهاز نهائيًا. صدّر نسخة احتياطية أولًا إن لم تفعل.', ok:'حذف كل شيء', danger:true});
+      if(v){ bioOff(); localStorage.removeItem(LS); S.key = null; S.vault = null; showLock('setup'); toast('تم حذف البيانات'); }
+      break;
+    }
+  }
+});
+$('#q').addEventListener('input', e => { S.q = e.target.value; renderList(); });
+
+/* ---------- auto-lock ---------- */
+['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, () => { S.last = Date.now(); }, {passive:true}));
+setInterval(() => { if(S.vault && +S.vault.settings.autolock > 0 && Date.now() - S.last > S.vault.settings.autolock * 60000) lockNow(); }, 10000);
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden){ S.hiddenAt = Date.now(); return; }
+  if(S.vault && +S.vault.settings.autolock > 0 && S.hiddenAt && Date.now() - S.hiddenAt > S.vault.settings.autolock * 60000) lockNow();
+});
+
+/* ---------- boot ---------- */
+$('#topLogo').innerHTML = keyIcon(26);
+$('#icSearch').innerHTML = ic('search');
+$('#btnLock').innerHTML = ic('lock');
+$('#btnAdd').innerHTML = ic('plus', 26, 2);
+showLock(stored() ? 'unlock' : 'setup');
+if(stored() && bioRec() && window.PublicKeyCredential) setTimeout(bioLogin, 400);
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
